@@ -13,7 +13,7 @@ namespace Crowdin.Api.Translations
         public IEnumerable<string>? LanguageIds { get; set; }
 
         [JsonProperty("fileId")]
-        public int? FileId { get; set; }
+        public long? FileId { get; set; }
 
         [JsonProperty("importEqSuggestions")]
         public bool? ImportEqSuggestions { get; set; }
