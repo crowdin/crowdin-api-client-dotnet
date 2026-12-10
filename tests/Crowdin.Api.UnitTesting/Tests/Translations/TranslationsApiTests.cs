@@ -478,17 +478,22 @@ namespace Crowdin.Api.UnitTesting.Tests.Translations
         public async Task ImportTranslations()
         {
             const int projectId = 1;
+            const long fileId = 2_147_483_648; // int.MaxValue + 1
 
             var request = new ImportTranslationsRequest
             {
                 StorageId = 13,
                 LanguageIds = new[] { "en", "uk" },
-                FileId = 2,
+                FileId = fileId,
                 ImportEqSuggestions = true,
                 AutoApproveImported = false,
                 TranslateHidden = false,
                 AddToTm = false
             };
+
+            string actualRequestJson = JsonConvert.SerializeObject(request, JsonSettings);
+            string expectedRequestJson = TestUtils.CompactJson(Resources.Translations.ImportTranslations_Request);
+            Assert.Equal(expectedRequestJson, actualRequestJson);
 
             var mockClient = TestUtils.CreateMockClientWithDefaultParser();
 
@@ -548,7 +553,7 @@ namespace Crowdin.Api.UnitTesting.Tests.Translations
             ArgumentNullException.ThrowIfNull(attributes);
 
             Assert.Equal(13, attributes.StorageId);
-            Assert.Equal(2, attributes.FileId);
+            Assert.Equal(2_147_483_648L, attributes.FileId);
             Assert.True(attributes.ImportEqSuggestions);
             Assert.False(attributes.AutoApproveImported);
             Assert.False(attributes.TranslateHidden);

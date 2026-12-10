@@ -117,6 +117,12 @@ namespace Crowdin.Api.UnitTesting.Resources {
             }
         }
         
+        internal static string ImportTranslations_Request {
+            get {
+                return ResourceManager.GetString("ImportTranslations_Request", resourceCulture);
+            }
+        }
+
         internal static string ImportTranslations_Response {
             get {
                 return ResourceManager.GetString("ImportTranslations_Response", resourceCulture);
