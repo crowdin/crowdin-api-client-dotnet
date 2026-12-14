@@ -453,6 +453,44 @@ namespace Crowdin.Api.UnitTesting.Tests.Translations
             Assert_TranslationImportReport(response);
         }
 
+        [Theory]
+        [InlineData("[]")]
+        [InlineData("null")]
+        [InlineData(null)]
+        public async Task GetTranslationImportReportWithoutSkippedQaCheckCategories(string? categoriesJson)
+        {
+            const int projectId = 1;
+            const string importId = "b5215a34-1305-4b21-8054-fc2eb252842f";
+
+            var json = JObject.Parse(Resources.Translations.GetTranslationImportReport_Response);
+            var language = (JObject)json["data"]!["languages"]![0]!;
+            if (categoriesJson is null)
+            {
+                language.Remove("skippedQaCheckCategories");
+            }
+            else
+            {
+                language["skippedQaCheckCategories"] = JToken.Parse(categoriesJson);
+            }
+
+            var mockClient = TestUtils.CreateMockClientWithDefaultParser();
+            mockClient
+                .Setup(client => client.SendGetRequest($"/projects/{projectId}/translations/imports/{importId}/report", null))
+                .ReturnsAsync(new CrowdinApiResult
+                {
+                    StatusCode = HttpStatusCode.OK,
+                    JsonObject = json
+                });
+
+            var executor = new TranslationsApiExecutor(mockClient.Object);
+            TranslationImportReport response = await executor.DownloadTranslationImportReport(projectId, importId);
+
+            var french = response.Languages.First();
+            Assert.Equal("fr", french.Id);
+            Assert.Equal(647, french.Skipped?.QaCheck);
+            Assert.Null(french.SkippedQaCheckCategories);
+        }
+
         private static void Assert_TranslationImportReport(TranslationImportReport? report)
         {
             ArgumentNullException.ThrowIfNull(report);
