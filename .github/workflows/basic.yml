@@ -42,6 +42,9 @@ jobs:
 
   code-coverage:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov upload authenticates with the job's OIDC token
     needs: build
     steps:
       - name: Checkout
@@ -65,5 +68,5 @@ jobs:
       - name: Publish code coverage report
         uses: codecov/codecov-action@v7
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
           files: '**/coverage.cobertura.xml'
