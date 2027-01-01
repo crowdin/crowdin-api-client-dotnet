@@ -59,7 +59,7 @@ jobs:
         run: dotnet test --verbosity normal /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
 
       - name: Generate code coverage report
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.6.1
+        uses: danielpalme/ReportGenerator-GitHub-Action@5.6.5
         with:
           reports: '**/coverage.cobertura.xml'
           targetdir: 'CodeCoverage'
